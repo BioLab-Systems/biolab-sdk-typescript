@@ -1,0 +1,3208 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "BioLab.run API",
+  "version": "1.0.0",
+  "description": "Pull: read your organisation's workspaces, projects, samples, runs and events with an API key.\n\nFiles: explicitly scoped keys can list and download project result and drive files, with byte-range requests.\n\nUploads: with explicit upload scopes, send project Drive files and an existing sample’s FASTQs directly to storage using resumable sessions.\n\nPush: webhook endpoints are sent the same events, signed (Standard Webhooks).\n\nSend the key as `Authorization: Bearer blr_…`. At most 600 requests a minute per key (approximate).\n\nGuides: https://docs.biolab.run/development/api/"
+ },
+ "servers": [
+  {
+   "url": "https://api.biolab.run/v1"
+  }
+ ],
+ "security": [
+  {
+   "apiKey": []
+  }
+ ],
+ "paths": {
+  "/me": {
+   "get": {
+    "summary": "Which organisation and key this is",
+    "operationId": "me",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  },
+  "/workspaces": {
+   "get": {
+    "summary": "List workspaces",
+    "description": "Needs the `read` scope.",
+    "x-scope": "read",
+    "operationId": "listWorkspaces",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "1 to 100, default 50.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "description": "The `next` of the previous page.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "data",
+          "next"
+         ],
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Workspace"
+           }
+          },
+          "next": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "Pass as `after` for the next page; null on the last page."
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  },
+  "/workspaces/{wsId}": {
+   "get": {
+    "summary": "Get a workspace",
+    "description": "Needs the `read` scope.",
+    "x-scope": "read",
+    "operationId": "getWorkspace",
+    "parameters": [
+     {
+      "name": "wsId",
+      "in": "path",
+      "required": true,
+      "description": "Workspace id, `ws_…`.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Workspace"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  },
+  "/workspaces/{wsId}/projects": {
+   "get": {
+    "summary": "List a workspace's projects",
+    "description": "Needs the `read` scope.",
+    "x-scope": "read",
+    "operationId": "listProjects",
+    "parameters": [
+     {
+      "name": "wsId",
+      "in": "path",
+      "required": true,
+      "description": "Workspace id, `ws_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "1 to 100, default 50.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "description": "The `next` of the previous page.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "data",
+          "next"
+         ],
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Project"
+           }
+          },
+          "next": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "Pass as `after` for the next page; null on the last page."
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  },
+  "/workspaces/{wsId}/projects/{prjId}": {
+   "get": {
+    "summary": "Get a project",
+    "description": "Needs the `read` scope.",
+    "x-scope": "read",
+    "operationId": "getProject",
+    "parameters": [
+     {
+      "name": "wsId",
+      "in": "path",
+      "required": true,
+      "description": "Workspace id, `ws_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "prjId",
+      "in": "path",
+      "required": true,
+      "description": "Project id, `prj_…`.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Project"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  },
+  "/workspaces/{wsId}/projects/{prjId}/samples": {
+   "get": {
+    "summary": "List a project's samples",
+    "description": "Needs the `read` scope.",
+    "x-scope": "read",
+    "operationId": "listSamples",
+    "parameters": [
+     {
+      "name": "wsId",
+      "in": "path",
+      "required": true,
+      "description": "Workspace id, `ws_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "prjId",
+      "in": "path",
+      "required": true,
+      "description": "Project id, `prj_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "1 to 100, default 50.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "description": "The `next` of the previous page.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "data",
+          "next"
+         ],
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Sample"
+           }
+          },
+          "next": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "Pass as `after` for the next page; null on the last page."
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   },
+   "post": {
+    "summary": "Register an opaque sample accession",
+    "description": "Needs the `samples` scope. Repeating the same code returns the existing sample. An explicitly supplied analysis must match any existing sample. Patient information is prohibited.",
+    "x-scope": "samples",
+    "operationId": "registerSample",
+    "parameters": [
+     {
+      "name": "wsId",
+      "in": "path",
+      "required": true,
+      "description": "Workspace id, `ws_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "prjId",
+      "in": "path",
+      "required": true,
+      "description": "Project id, `prj_…`.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SampleRegistrationInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Existing sample",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SampleRegistration"
+        }
+       }
+      }
+     },
+     "201": {
+      "description": "Registered",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SampleRegistration"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "409": {
+      "description": "Registration conflicts with an existing sample",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  },
+  "/workspaces/{wsId}/projects/{prjId}/samples/by-code": {
+   "get": {
+    "summary": "Find a sample by exact accession",
+    "description": "Needs the `read` scope.",
+    "x-scope": "read",
+    "operationId": "getSampleByCode",
+    "parameters": [
+     {
+      "name": "wsId",
+      "in": "path",
+      "required": true,
+      "description": "Workspace id, `ws_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "prjId",
+      "in": "path",
+      "required": true,
+      "description": "Project id, `prj_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "code",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/SampleAccession"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Sample"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "409": {
+      "description": "Accession is reserved but cannot be reconciled",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  },
+  "/workspaces/{wsId}/projects/{prjId}/files": {
+   "get": {
+    "summary": "List project files",
+    "operationId": "listFiles",
+    "description": "Needs both `read` and `files:list` scopes. Lists result or drive objects with a flat, optional path prefix. Follow `next` with the same area and prefix.",
+    "x-scopes": [
+     "read",
+     "files:list"
+    ],
+    "parameters": [
+     {
+      "name": "wsId",
+      "in": "path",
+      "required": true,
+      "description": "Workspace id, `ws_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "prjId",
+      "in": "path",
+      "required": true,
+      "description": "Project id, `prj_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "area",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "drive",
+        "result"
+       ]
+      }
+     },
+     {
+      "name": "prefix",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "1 to 100, default 50.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "description": "The `next` of the previous page.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "data",
+          "next"
+         ],
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/ProjectFile"
+           }
+          },
+          "next": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "Pass as `after` for the next page; null on the last page."
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     },
+     "503": {
+      "description": "Storage unavailable",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/workspaces/{wsId}/projects/{prjId}/files/stat": {
+   "get": {
+    "summary": "Get project file metadata",
+    "operationId": "statFile",
+    "description": "Needs both `read` and `files:list` scopes. Use the generation, size and CRC32C to resume and verify a download.",
+    "x-scopes": [
+     "read",
+     "files:list"
+    ],
+    "parameters": [
+     {
+      "name": "wsId",
+      "in": "path",
+      "required": true,
+      "description": "Workspace id, `ws_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "prjId",
+      "in": "path",
+      "required": true,
+      "description": "Project id, `prj_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "area",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "drive",
+        "result"
+       ]
+      }
+     },
+     {
+      "name": "path",
+      "in": "query",
+      "required": true,
+      "description": "Object path relative to the project's storage area. URL-encode the path.",
+      "schema": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProjectFile"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     },
+     "503": {
+      "description": "Storage unavailable",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/workspaces/{wsId}/projects/{prjId}/files/link": {
+   "get": {
+    "summary": "Get a signed download link for one project file",
+    "operationId": "linkFile",
+    "description": "Needs `read`, `files:list` and `files:download` scopes. Answers an address that downloads the file with no sign-in until it expires. Anyone who has it can use it and it cannot be withdrawn, so handle it as a secret. While the organisation's external file sharing is off a link lasts at most 60 minutes; while it is on, at most the sharing policy's longest link lifetime, never over seven days. A longer request is shortened, not refused. Each link is written to the organisation's audit log. The link can end early: on AWS after at most 15 minutes, and on Google Cloud it is only certain to work for 12 hours. `expiresAt` is the latest it can last. On Azure the link serves the file's latest version.",
+    "x-scopes": [
+     "read",
+     "files:list",
+     "files:download"
+    ],
+    "parameters": [
+     {
+      "name": "wsId",
+      "in": "path",
+      "required": true,
+      "description": "Workspace id, `ws_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "prjId",
+      "in": "path",
+      "required": true,
+      "description": "Project id, `prj_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "area",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "drive",
+        "result"
+       ]
+      }
+     },
+     {
+      "name": "path",
+      "in": "query",
+      "required": true,
+      "description": "Object path relative to the project's storage area. URL-encode the path.",
+      "schema": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     {
+      "name": "expiresMinutes",
+      "in": "query",
+      "required": false,
+      "description": "How long the link should last. Shortened to what the organisation allows; `expiresAt` answers the real expiry.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10080,
+       "default": 60
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProjectFileLink"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     },
+     "503": {
+      "description": "Storage unavailable",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/workspaces/{wsId}/projects/{prjId}/files/download": {
+   "get": {
+    "summary": "Download a project file range",
+    "operationId": "downloadFile",
+    "description": "Needs `read`, `files:list` and `files:download` scopes. Request one inclusive range of up to 16 MiB, pinned to the generation returned by stat. No redirection or automatic decompression. Re-stat if the generation changes and verify the completed file using CRC32C.",
+    "x-scopes": [
+     "read",
+     "files:list",
+     "files:download"
+    ],
+    "parameters": [
+     {
+      "name": "wsId",
+      "in": "path",
+      "required": true,
+      "description": "Workspace id, `ws_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "prjId",
+      "in": "path",
+      "required": true,
+      "description": "Project id, `prj_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "area",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "drive",
+        "result"
+       ]
+      }
+     },
+     {
+      "name": "path",
+      "in": "query",
+      "required": true,
+      "description": "Object path relative to the project's storage area. URL-encode the path.",
+      "schema": {
+       "type": "string",
+       "minLength": 1
+      }
+     },
+     {
+      "name": "generation",
+      "in": "query",
+      "required": true,
+      "description": "Pin the generation returned by file stat.",
+      "schema": {
+       "type": "string",
+       "pattern": "^[1-9][0-9]{0,19}$"
+      }
+     },
+     {
+      "name": "Range",
+      "in": "header",
+      "required": true,
+      "description": "One explicit inclusive byte range, up to 16 MiB.",
+      "schema": {
+       "type": "string",
+       "pattern": "^bytes=[0-9]+-[0-9]+$",
+       "example": "bytes=0-1023"
+      }
+     }
+    ],
+    "responses": {
+     "206": {
+      "description": "Exact range of the requested generation.",
+      "headers": {
+       "Content-Range": {
+        "schema": {
+         "type": "string"
+        },
+        "description": "Inclusive first and last bytes and total object size."
+       },
+       "Content-Length": {
+        "schema": {
+         "type": "integer"
+        },
+        "description": "Number of returned bytes."
+       },
+       "Accept-Ranges": {
+        "schema": {
+         "type": "string",
+         "const": "bytes"
+        }
+       }
+      },
+      "content": {
+       "application/octet-stream": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "412": {
+      "description": "Generation precondition failed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "416": {
+      "description": "Range cannot be served",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     },
+     "503": {
+      "description": "Storage unavailable",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/workspaces/{wsId}/projects/{prjId}/uploads/start": {
+   "post": {
+    "summary": "Start or recover an upload",
+    "operationId": "startUpload",
+    "description": "Needs both read and files:upload for Drive, or read and samples:upload for samples. An upload never replaces an existing object. Repeat the same request to recover the identical upload. Keep sessionUrl secret and use only the returned HTTPS storage URL for direct ranged PUT requests; do not send the BioLab API key to storage. Resume from offset, the number of bytes already accepted. After all bytes arrive, confirm the upload with BioLab.",
+    "x-scopes-by-area": {
+     "drive": [
+      "read",
+      "files:upload"
+     ],
+     "sample": [
+      "read",
+      "samples:upload"
+     ]
+    },
+    "parameters": [
+     {
+      "name": "wsId",
+      "in": "path",
+      "required": true,
+      "description": "Workspace id, `ws_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "prjId",
+      "in": "path",
+      "required": true,
+      "description": "Project id, `prj_…`.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "oneOf": [
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "area",
+           "size",
+           "crc32c",
+           "sha256",
+           "path"
+          ],
+          "properties": {
+           "crc32c": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}$",
+            "description": "CRC32C of the complete stored bytes in lowercase hexadecimal."
+           },
+           "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 of the complete local file in lowercase hexadecimal, for transfer identity."
+           },
+           "area": {
+            "const": "drive"
+           },
+           "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "File path relative to the project's Drive."
+           },
+           "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5497558138880
+           }
+          }
+         },
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "area",
+           "size",
+           "crc32c",
+           "sha256",
+           "code",
+           "name"
+          ],
+          "properties": {
+           "crc32c": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}$",
+            "description": "CRC32C of the complete stored bytes in lowercase hexadecimal."
+           },
+           "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 of the complete local file in lowercase hexadecimal, for transfer identity."
+           },
+           "area": {
+            "const": "sample"
+           },
+           "code": {
+            "$ref": "#/components/schemas/SampleAccession"
+           },
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Sample FASTQ basename with a matching accession and R1 or R2 read number."
+           },
+           "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 536870912000
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UploadState"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "409": {
+      "description": "Transfer conflict or upload incomplete",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     },
+     "503": {
+      "description": "Storage unavailable",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/workspaces/{wsId}/projects/{prjId}/uploads/resume": {
+   "post": {
+    "summary": "Recover upload progress",
+    "operationId": "resumeUpload",
+    "description": "Needs both read and files:upload for Drive, or read and samples:upload for samples. An upload never replaces an existing object. Reauthorise the transfer and recover its current progress using the original file identity and transferId. Keep sessionUrl secret and use only the returned HTTPS storage URL for direct ranged PUT requests; do not send the BioLab API key to storage. Resume from offset, the number of bytes already accepted. ",
+    "x-scopes-by-area": {
+     "drive": [
+      "read",
+      "files:upload"
+     ],
+     "sample": [
+      "read",
+      "samples:upload"
+     ]
+    },
+    "parameters": [
+     {
+      "name": "wsId",
+      "in": "path",
+      "required": true,
+      "description": "Workspace id, `ws_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "prjId",
+      "in": "path",
+      "required": true,
+      "description": "Project id, `prj_…`.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "oneOf": [
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "area",
+           "size",
+           "crc32c",
+           "sha256",
+           "transferId",
+           "path"
+          ],
+          "properties": {
+           "crc32c": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}$",
+            "description": "CRC32C of the complete stored bytes in lowercase hexadecimal."
+           },
+           "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 of the complete local file in lowercase hexadecimal, for transfer identity."
+           },
+           "transferId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Opaque transfer ID returned by start."
+           },
+           "area": {
+            "const": "drive"
+           },
+           "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "File path relative to the project's Drive."
+           },
+           "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5497558138880
+           }
+          }
+         },
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "area",
+           "size",
+           "crc32c",
+           "sha256",
+           "transferId",
+           "code",
+           "name"
+          ],
+          "properties": {
+           "crc32c": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}$",
+            "description": "CRC32C of the complete stored bytes in lowercase hexadecimal."
+           },
+           "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 of the complete local file in lowercase hexadecimal, for transfer identity."
+           },
+           "transferId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Opaque transfer ID returned by start."
+           },
+           "area": {
+            "const": "sample"
+           },
+           "code": {
+            "$ref": "#/components/schemas/SampleAccession"
+           },
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Sample FASTQ basename with a matching accession and R1 or R2 read number."
+           },
+           "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 536870912000
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UploadState"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "409": {
+      "description": "Transfer conflict or upload incomplete",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     },
+     "503": {
+      "description": "Storage unavailable",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/workspaces/{wsId}/projects/{prjId}/uploads/confirm": {
+   "post": {
+    "summary": "Confirm a completed upload",
+    "operationId": "confirmUpload",
+    "description": "Needs both read and files:upload for Drive, or read and samples:upload for samples. An upload never replaces an existing object. Verify the completed object's size and CRC32C against the original request and record the sample file when applicable. Repeat safely after a lost response.",
+    "x-scopes-by-area": {
+     "drive": [
+      "read",
+      "files:upload"
+     ],
+     "sample": [
+      "read",
+      "samples:upload"
+     ]
+    },
+    "parameters": [
+     {
+      "name": "wsId",
+      "in": "path",
+      "required": true,
+      "description": "Workspace id, `ws_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "prjId",
+      "in": "path",
+      "required": true,
+      "description": "Project id, `prj_…`.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "oneOf": [
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "area",
+           "size",
+           "crc32c",
+           "sha256",
+           "transferId",
+           "path"
+          ],
+          "properties": {
+           "crc32c": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}$",
+            "description": "CRC32C of the complete stored bytes in lowercase hexadecimal."
+           },
+           "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 of the complete local file in lowercase hexadecimal, for transfer identity."
+           },
+           "transferId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Opaque transfer ID returned by start."
+           },
+           "area": {
+            "const": "drive"
+           },
+           "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "File path relative to the project's Drive."
+           },
+           "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5497558138880
+           }
+          }
+         },
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "area",
+           "size",
+           "crc32c",
+           "sha256",
+           "transferId",
+           "code",
+           "name"
+          ],
+          "properties": {
+           "crc32c": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}$",
+            "description": "CRC32C of the complete stored bytes in lowercase hexadecimal."
+           },
+           "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 of the complete local file in lowercase hexadecimal, for transfer identity."
+           },
+           "transferId": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Opaque transfer ID returned by start."
+           },
+           "area": {
+            "const": "sample"
+           },
+           "code": {
+            "$ref": "#/components/schemas/SampleAccession"
+           },
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Sample FASTQ basename with a matching accession and R1 or R2 read number."
+           },
+           "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 536870912000
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UploadComplete"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "409": {
+      "description": "Transfer conflict or upload incomplete",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     },
+     "503": {
+      "description": "Storage unavailable",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/workspaces/{wsId}/projects/{prjId}/runs": {
+   "get": {
+    "summary": "List a project's pipeline runs, newest first",
+    "description": "Needs the `read` scope.",
+    "x-scope": "read",
+    "operationId": "listRuns",
+    "parameters": [
+     {
+      "name": "wsId",
+      "in": "path",
+      "required": true,
+      "description": "Workspace id, `ws_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "prjId",
+      "in": "path",
+      "required": true,
+      "description": "Project id, `prj_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "1 to 100, default 50.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "description": "The `next` of the previous page.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "data",
+          "next"
+         ],
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Run"
+           }
+          },
+          "next": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "Pass as `after` for the next page; null on the last page."
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  },
+  "/runs/{ref}": {
+   "get": {
+    "summary": "Get a pipeline run by its number",
+    "description": "Needs the `read` scope.",
+    "x-scope": "read",
+    "operationId": "getRun",
+    "parameters": [
+     {
+      "name": "ref",
+      "in": "path",
+      "required": true,
+      "description": "The run's number, such as `R-0005` or `R-0005-R1`.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Run"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  },
+  "/events": {
+   "get": {
+    "summary": "List events, oldest first",
+    "description": "Needs the `read` scope. Keep the `last` id you handled and pass it as `after` to catch up, for example after your webhook receiver was down.",
+    "x-scope": "read",
+    "operationId": "listEvents",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "1 to 100, default 50.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "description": "The `next` of the previous page.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "run.started",
+        "run.finished",
+        "run.failed",
+        "sequencing_run.loaded",
+        "sequencing_run.failed",
+        "report.released",
+        "webhook.test"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "data",
+          "next",
+          "last"
+         ],
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Event"
+           }
+          },
+          "next": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "last": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "The id to pass as `after` next time."
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  },
+  "/webhooks": {
+   "get": {
+    "summary": "List webhook endpoints",
+    "description": "Needs the `webhooks` scope.",
+    "x-scope": "webhooks",
+    "operationId": "listWebhooks",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "1 to 100, default 50.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "description": "The `next` of the previous page.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "data",
+          "next"
+         ],
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Webhook"
+           }
+          },
+          "next": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "Pass as `after` for the next page; null on the last page."
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   },
+   "post": {
+    "summary": "Add a webhook endpoint",
+    "description": "Needs the `webhooks` scope.",
+    "x-scope": "webhooks",
+    "operationId": "createWebhook",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WebhookInput"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created; `secret` is shown this once",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WebhookWithSecret"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  },
+  "/webhooks/{whkId}": {
+   "get": {
+    "summary": "Get a webhook endpoint",
+    "description": "Needs the `webhooks` scope.",
+    "x-scope": "webhooks",
+    "operationId": "getWebhook",
+    "parameters": [
+     {
+      "name": "whkId",
+      "in": "path",
+      "required": true,
+      "description": "Webhook endpoint id, `whk_…`.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Webhook"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   },
+   "patch": {
+    "summary": "Change a webhook endpoint",
+    "description": "Needs the `webhooks` scope.",
+    "x-scope": "webhooks",
+    "operationId": "updateWebhook",
+    "parameters": [
+     {
+      "name": "whkId",
+      "in": "path",
+      "required": true,
+      "description": "Webhook endpoint id, `whk_…`.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WebhookChange"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Webhook"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete a webhook endpoint",
+    "description": "Needs the `webhooks` scope.",
+    "x-scope": "webhooks",
+    "operationId": "deleteWebhook",
+    "parameters": [
+     {
+      "name": "whkId",
+      "in": "path",
+      "required": true,
+      "description": "Webhook endpoint id, `whk_…`.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "deleted": {
+           "const": true
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  },
+  "/webhooks/{whkId}/test": {
+   "post": {
+    "summary": "Send a test event now",
+    "description": "Needs the `webhooks` scope.",
+    "x-scope": "webhooks",
+    "operationId": "sendTestEvent",
+    "parameters": [
+     {
+      "name": "whkId",
+      "in": "path",
+      "required": true,
+      "description": "Webhook endpoint id, `whk_…`.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Delivery"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  },
+  "/webhooks/{whkId}/rotate-secret": {
+   "post": {
+    "summary": "Make a new signing secret",
+    "description": "Needs the `webhooks` scope.",
+    "x-scope": "webhooks",
+    "operationId": "rotateWebhookSecret",
+    "parameters": [
+     {
+      "name": "whkId",
+      "in": "path",
+      "required": true,
+      "description": "Webhook endpoint id, `whk_…`.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WebhookWithSecret"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  },
+  "/webhooks/{whkId}/deliveries": {
+   "get": {
+    "summary": "List an endpoint's deliveries, newest first",
+    "description": "Needs the `webhooks` scope.",
+    "x-scope": "webhooks",
+    "operationId": "listDeliveries",
+    "parameters": [
+     {
+      "name": "whkId",
+      "in": "path",
+      "required": true,
+      "description": "Webhook endpoint id, `whk_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "1 to 100, default 50.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "required": false,
+      "description": "The `next` of the previous page.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "data",
+          "next"
+         ],
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Delivery"
+           }
+          },
+          "next": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "description": "Pass as `after` for the next page; null on the last page."
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  },
+  "/webhooks/{whkId}/deliveries/{evtId}/redeliver": {
+   "post": {
+    "summary": "Deliver an event again",
+    "description": "Needs the `webhooks` scope.",
+    "x-scope": "webhooks",
+    "operationId": "redeliver",
+    "parameters": [
+     {
+      "name": "whkId",
+      "in": "path",
+      "required": true,
+      "description": "Webhook endpoint id, `whk_…`.",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "evtId",
+      "in": "path",
+      "required": true,
+      "description": "The event's id, `evt_…`.",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Delivery"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Invalid"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/RateLimited"
+     }
+    }
+   }
+  }
+ },
+ "webhooks": {
+  "event": {
+   "post": {
+    "summary": "An event, sent to your endpoint",
+    "description": "Signed by Standard Webhooks: headers `webhook-id` (the event id; ignore repeats), `webhook-timestamp` and `webhook-signature`. Answer 2xx within 10 seconds. Up to 8 tries, after 5 s, 5 min, 30 min, 2 h, 5 h, 10 h, 10 h.",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "allOf": [
+         {
+          "$ref": "#/components/schemas/Event"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "organisationId": {
+            "type": "string"
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Received"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "apiKey": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "An organisation's API key, `blr_…`, made on the API Keys page."
+   }
+  },
+  "responses": {
+   "Invalid": {
+    "description": "A field is wrong",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "Unauthorized": {
+    "description": "No key, a wrong key, or a revoked or expired one",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "Forbidden": {
+    "description": "The key lacks the scope (`scope_missing`)",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "NotFound": {
+    "description": "Not there, or not linked to this key",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "RateLimited": {
+    "description": "Too many requests; see `Retry-After`",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   }
+  },
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "object",
+      "required": [
+       "code",
+       "message",
+       "requestId"
+      ],
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "field": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "requestId": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "Links": {
+    "type": "object",
+    "description": "Workspaces and projects; both empty means every workspace.",
+    "properties": {
+     "workspaceIds": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "projects": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "workspaceId": {
+         "type": "string"
+        },
+        "projectId": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   },
+   "Me": {
+    "type": "object",
+    "properties": {
+     "organisation": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "name": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "slug": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     },
+     "key": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "scopes": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "read",
+          "files:list",
+          "files:download",
+          "files:upload",
+          "samples:upload",
+          "webhooks",
+          "run",
+          "samples",
+          "search"
+         ]
+        }
+       },
+       "links": {
+        "$ref": "#/components/schemas/Links"
+       },
+       "expiresAt": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "createdAt": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "Workspace": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "cloud": {
+      "type": "string"
+     },
+     "location": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string"
+     },
+     "sampleCount": {
+      "type": "integer"
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Project": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "workspaceId": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "sampleCount": {
+      "type": "integer"
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "UploadState": {
+    "oneOf": [
+     {
+      "$ref": "#/components/schemas/UploadInProgress"
+     },
+     {
+      "$ref": "#/components/schemas/UploadComplete"
+     }
+    ]
+   },
+   "UploadInProgress": {
+    "type": "object",
+    "required": [
+     "state",
+     "transferId",
+     "sessionUrl",
+     "offset"
+    ],
+    "properties": {
+     "state": {
+      "const": "uploading"
+     },
+     "transferId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Opaque transfer ID returned by start."
+     },
+     "sessionUrl": {
+      "type": "string",
+      "format": "uri",
+      "description": "Secret direct storage session URL. Never log it or send the API key to it."
+     },
+     "offset": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Accepted byte count. Resume at this offset."
+     }
+    }
+   },
+   "UploadComplete": {
+    "type": "object",
+    "required": [
+     "state",
+     "transferId",
+     "size",
+     "crc32c",
+     "generation"
+    ],
+    "properties": {
+     "state": {
+      "const": "complete"
+     },
+     "transferId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Opaque transfer ID returned by start."
+     },
+     "size": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "crc32c": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}$",
+      "description": "CRC32C of the complete stored bytes in lowercase hexadecimal."
+     },
+     "generation": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$"
+     },
+     "ready": {
+      "type": "boolean",
+      "description": "Whether both FASTQ reads of the sample have been recorded. Present for sample uploads."
+     }
+    }
+   },
+   "ProjectFile": {
+    "type": "object",
+    "required": [
+     "area",
+     "path",
+     "size",
+     "generation",
+     "crc32c",
+     "updated"
+    ],
+    "properties": {
+     "area": {
+      "type": "string",
+      "enum": [
+       "drive",
+       "result"
+      ]
+     },
+     "path": {
+      "type": "string"
+     },
+     "size": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "generation": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,19}$"
+     },
+     "crc32c": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}$",
+      "description": "CRC32C of the stored bytes, in lowercase hexadecimal."
+     },
+     "updated": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "ProjectFileLink": {
+    "type": "object",
+    "required": [
+     "url",
+     "expiresAt",
+     "size",
+     "generation"
+    ],
+    "properties": {
+     "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Signed address. A secret until it expires."
+     },
+     "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "size": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "generation": {
+      "type": "string",
+      "description": "The object's generation (Google Cloud) or version id (AWS, Azure)."
+     }
+    }
+   },
+   "SampleAccession": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 64,
+    "pattern": "^[A-Za-z0-9._-]+$",
+    "description": "Opaque project-scoped accession. Do not send patient identifiers."
+   },
+   "SampleRegistrationInput": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "code"
+    ],
+    "properties": {
+     "code": {
+      "$ref": "#/components/schemas/SampleAccession"
+     },
+     "analysis": {
+      "type": "string",
+      "enum": [
+       "Exome",
+       "Genome",
+       "Re-annotation"
+      ]
+     }
+    }
+   },
+   "SampleRegistration": {
+    "type": "object",
+    "required": [
+     "sample",
+     "created"
+    ],
+    "properties": {
+     "sample": {
+      "$ref": "#/components/schemas/Sample"
+     },
+     "created": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Sample": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "workspaceId": {
+      "type": "string"
+     },
+     "projectId": {
+      "type": "string"
+     },
+     "code": {
+      "type": "string",
+      "description": "Your lab's own code."
+     },
+     "analysis": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "entry": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "batch": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Run": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "ref": {
+      "type": "string"
+     },
+     "workspaceId": {
+      "type": "string"
+     },
+     "projectId": {
+      "type": "string"
+     },
+     "pipelineId": {
+      "type": "string"
+     },
+     "revision": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "starting",
+       "running",
+       "cancelling",
+       "succeeded",
+       "partially_failed",
+       "failed",
+       "cancelled"
+      ]
+     },
+     "provisioning": {
+      "type": "string",
+      "enum": [
+       "standard",
+       "spot"
+      ]
+     },
+     "sampleCount": {
+      "type": "integer"
+     },
+     "samples": {
+      "type": "object",
+      "properties": {
+       "queued": {
+        "type": "integer"
+       },
+       "running": {
+        "type": "integer"
+       },
+       "succeeded": {
+        "type": "integer"
+       },
+       "failed": {
+        "type": "integer"
+       },
+       "cancelled": {
+        "type": "integer"
+       },
+       "skipped": {
+        "type": "integer"
+       }
+      }
+     },
+     "stepsDone": {
+      "type": "integer"
+     },
+     "steps": {
+      "type": "integer"
+     },
+     "creditsHeld": {
+      "type": "integer"
+     },
+     "creditsCharged": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "startedVia": {
+      "type": "string"
+     },
+     "startedAt": {
+      "type": "string"
+     },
+     "endedAt": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "repeatOf": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   },
+   "Event": {
+    "type": "object",
+    "required": [
+     "id",
+     "type",
+     "createdAt"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "run.started",
+       "run.finished",
+       "run.failed",
+       "sequencing_run.loaded",
+       "sequencing_run.failed",
+       "report.released",
+       "webhook.test"
+      ]
+     },
+     "createdAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "workspaceId": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "projectId": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "data": {
+      "type": "object",
+      "additionalProperties": {
+       "type": [
+        "string",
+        "number",
+        "boolean",
+        "null"
+       ]
+      },
+      "description": "Ids, numbers and states only."
+     }
+    }
+   },
+   "WebhookInput": {
+    "type": "object",
+    "required": [
+     "name",
+     "url",
+     "events"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string",
+      "description": "https, a public name, port 443."
+     },
+     "events": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "run.started",
+        "run.finished",
+        "run.failed",
+        "sequencing_run.loaded",
+        "sequencing_run.failed",
+        "report.released"
+       ]
+      }
+     },
+     "links": {
+      "$ref": "#/components/schemas/Links"
+     }
+    }
+   },
+   "WebhookChange": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "events": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "links": {
+      "$ref": "#/components/schemas/Links"
+     }
+    }
+   },
+   "Webhook": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "events": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "links": {
+      "$ref": "#/components/schemas/Links"
+     },
+     "createdAt": {
+      "type": "string"
+     },
+     "updatedAt": {
+      "type": "string"
+     },
+     "health": {
+      "type": "object",
+      "properties": {
+       "lastDeliveryAt": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "lastSuccessAt": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "failingSince": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "switchedOffBecause": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     },
+     "signing": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "properties": {
+       "since": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "WebhookWithSecret": {
+    "allOf": [
+     {
+      "$ref": "#/components/schemas/Webhook"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "secret": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "`whsec_…`, shown this once."
+       }
+      }
+     }
+    ]
+   },
+   "Delivery": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "eventId": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "succeeded",
+       "failed"
+      ]
+     },
+     "attempts": {
+      "type": "integer"
+     },
+     "lastStatus": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "lastError": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "lastAttemptAt": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "nextAttemptAt": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "createdAt": {
+      "type": "string"
+     },
+     "tries": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "at": {
+         "type": "string"
+        },
+        "status": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "ms": {
+         "type": "integer"
+        },
+        "error": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "toleranceSeconds": 300,
+ "cases": [
+  {
+   "name": "valid",
+   "secret": "whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYX",
+   "id": "evt_1",
+   "timestamp": 1798243200,
+   "now": 1798243210,
+   "body": "{\"id\":\"evt_1\",\"type\":\"run.finished\",\"createdAt\":\"2026-12-26T00:00:00.000Z\",\"data\":{\"runId\":\"run_1\"}}",
+   "signature": "v1,y4OdOMfTexxnNo5CY3Ypc0MiZkQIZ/h2TSVcqzK0h1I=",
+   "valid": true
+  },
+  {
+   "name": "valid after rotation (two signatures, receiver has the new secret)",
+   "secret": "whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYX",
+   "id": "evt_1",
+   "timestamp": 1798243200,
+   "now": 1798243200,
+   "body": "{\"id\":\"evt_1\",\"type\":\"run.finished\",\"createdAt\":\"2026-12-26T00:00:00.000Z\",\"data\":{\"runId\":\"run_1\"}}",
+   "signature": "v1,q5IbnHnX//1aJtreRdiK0IMJMYQw2LzUpZ9it3nz23o= v1,y4OdOMfTexxnNo5CY3Ypc0MiZkQIZ/h2TSVcqzK0h1I=",
+   "valid": true
+  },
+  {
+   "name": "body changed",
+   "secret": "whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYX",
+   "id": "evt_1",
+   "timestamp": 1798243200,
+   "now": 1798243200,
+   "body": "{\"id\":\"evt_1\",\"type\":\"run.finished\",\"createdAt\":\"2026-12-26T00:00:00.000Z\",\"data\":{\"runId\":\"run_2\"}}",
+   "signature": "v1,y4OdOMfTexxnNo5CY3Ypc0MiZkQIZ/h2TSVcqzK0h1I=",
+   "valid": false
+  },
+  {
+   "name": "wrong secret",
+   "secret": "whsec_ZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7",
+   "id": "evt_1",
+   "timestamp": 1798243200,
+   "now": 1798243200,
+   "body": "{\"id\":\"evt_1\",\"type\":\"run.finished\",\"createdAt\":\"2026-12-26T00:00:00.000Z\",\"data\":{\"runId\":\"run_1\"}}",
+   "signature": "v1,y4OdOMfTexxnNo5CY3Ypc0MiZkQIZ/h2TSVcqzK0h1I=",
+   "valid": false
+  },
+  {
+   "name": "too old (more than 5 minutes)",
+   "secret": "whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYX",
+   "id": "evt_1",
+   "timestamp": 1798243200,
+   "now": 1798243501,
+   "body": "{\"id\":\"evt_1\",\"type\":\"run.finished\",\"createdAt\":\"2026-12-26T00:00:00.000Z\",\"data\":{\"runId\":\"run_1\"}}",
+   "signature": "v1,y4OdOMfTexxnNo5CY3Ypc0MiZkQIZ/h2TSVcqzK0h1I=",
+   "valid": false
+  },
+  {
+   "name": "from the future (more than 5 minutes)",
+   "secret": "whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYX",
+   "id": "evt_1",
+   "timestamp": 1798243200,
+   "now": 1798242899,
+   "body": "{\"id\":\"evt_1\",\"type\":\"run.finished\",\"createdAt\":\"2026-12-26T00:00:00.000Z\",\"data\":{\"runId\":\"run_1\"}}",
+   "signature": "v1,y4OdOMfTexxnNo5CY3Ypc0MiZkQIZ/h2TSVcqzK0h1I=",
+   "valid": false
+  },
+  {
+   "name": "unknown version",
+   "secret": "whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYX",
+   "id": "evt_1",
+   "timestamp": 1798243200,
+   "now": 1798243200,
+   "body": "{\"id\":\"evt_1\",\"type\":\"run.finished\",\"createdAt\":\"2026-12-26T00:00:00.000Z\",\"data\":{\"runId\":\"run_1\"}}",
+   "signature": "v2,y4OdOMfTexxnNo5CY3Ypc0MiZkQIZ/h2TSVcqzK0h1I=",
+   "valid": false
+  }
+ ]
+}

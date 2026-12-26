@@ -1,0 +1,30 @@
+# Publishes to JSR with provenance when a version tag is pushed. Lives in the
+# public BioLab-Systems/biolab-sdk-typescript repository (GitHub reads it
+# there, not in biolab-sdks). JSR trusts the OIDC token GitHub gives this job,
+# so there is no secret to keep; the repository must be linked on the JSR
+# package's Settings tab first.
+name: Publish to JSR
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Check the tag matches jsr.json
+        run: |
+          want="v$(node -p 'require("./jsr.json").version')"
+          [ "$GITHUB_REF_NAME" = "$want" ] || { echo "tag $GITHUB_REF_NAME but jsr.json says $want"; exit 1; }
+      - run: npm ci
+      - run: npm test
+      - run: npx jsr publish

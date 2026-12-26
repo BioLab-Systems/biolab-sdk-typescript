@@ -1,0 +1,45 @@
+{
+  "name": "@biolabrun/sdk",
+  "version": "0.1.2",
+  "description": "TypeScript SDK for the BioLab.run public API: workspaces, projects, samples, runs, files, events and webhooks.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "homepage": "https://docs.biolab.run/development/sdks/",
+  "keywords": [
+    "biolab",
+    "biolab.run",
+    "genomics",
+    "sdk",
+    "api",
+    "webhooks"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && node --test test/*.test.mjs",
+    "prepack": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
