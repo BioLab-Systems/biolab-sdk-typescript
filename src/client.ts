@@ -695,7 +695,10 @@ export class BioLabClient {
       // a redirect could carry the bearer token elsewhere); JSON calls follow fetch's default.
       const init: RequestInit = { method, headers, body, signal: ctrl.signal };
       if (binary) init.redirect = "error";
-      const res = await this.#fetch(url, init);
+      // Called as a plain function: browsers and Cloudflare Workers refuse a global fetch whose
+      // `this` is another object ("Illegal invocation").
+      const send = this.#fetch;
+      const res = await send(url, init);
       // The body is read inside the timeout too, so a stalled stream cannot hang the caller.
       const bytes = new Uint8Array(await res.arrayBuffer());
       return { status: res.status, resHeaders: res.headers, bytes };

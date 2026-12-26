@@ -1,6 +1,6 @@
 {
   "name": "@biolabrun/sdk",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "TypeScript SDK for the BioLab.run public API: workspaces, projects, samples, runs, files, events and webhooks.",
   "license": "Apache-2.0",
   "type": "module",

@@ -36,6 +36,16 @@ test("me sends the key, Accept and User-Agent", async () => {
   assert.equal(entry.userAgent, `biolab-sdk-typescript/${VERSION}`);
 });
 
+test("fetch is called without the client as `this`, as browsers and Workers need", async () => {
+  let receiver = "not called";
+  const c = new BioLabClient({
+    apiKey: "blr_test_key",
+    fetch: function () { "use strict"; receiver = this; return Promise.resolve(Response.json({})); },
+  });
+  await c.me();
+  assert.equal(receiver, undefined);
+});
+
 test("a list answers one page with next", async () => {
   const page = await client.listWorkspaces({ limit: 1 });
   assert.deepEqual(page.data.map((w) => w.id), ["ws_1"]);
